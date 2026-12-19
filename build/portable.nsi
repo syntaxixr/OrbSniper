@@ -14,6 +14,7 @@
 # stale files, and older builds are cleaned up.
 
 !include "common.nsh"
+!include "FileFunc.nsh"
 
 CRCCheck off
 WindowIcon Off
@@ -30,6 +31,10 @@ RequestExecutionLevel ${REQUEST_EXECUTION_LEVEL}
 !define CACHE_ROOT "$LOCALAPPDATA\${PRODUCT_FILENAME}\runtime"
 !define CACHE_DIR "${CACHE_ROOT}\${VERSION}-${BUILD_ID}"
 
+# In MB: the unpacked app, plus the archive that lies next to it meanwhile.
+!define /math UNPACKED_MB ${APP_64_UNPACKED_SIZE} / 1024
+!define /math NEEDED_MB ${UNPACKED_MB} + 120
+
 Function launchApp
   System::Call 'Kernel32::SetEnvironmentVariable(t, t)i ("PORTABLE_EXECUTABLE_DIR", "$EXEDIR").r0'
   System::Call 'Kernel32::SetEnvironmentVariable(t, t)i ("PORTABLE_EXECUTABLE_FILE", "$EXEPATH").r0'
@@ -37,7 +42,11 @@ Function launchApp
   ${StdUtils.GetAllParameters} $R0 0
   SetOutPath "${CACHE_DIR}"
   # Exec, not ExecWait: this stub has nothing left to do once the app is up.
+  ClearErrors
   Exec '"${CACHE_DIR}\${APP_EXECUTABLE_FILENAME}" $R0'
+  ${If} ${Errors}
+    MessageBox MB_OK|MB_ICONEXCLAMATION "Windows did not let OrbSniper start. An antivirus may be blocking it.$\r$\n$\r$\nWindows не дала запустить OrbSniper. Возможно, его блокирует антивирус.$\r$\n$\r$\n${CACHE_DIR}"
+  ${EndIf}
 FunctionEnd
 
 Function pruneOldBuilds
@@ -47,8 +56,15 @@ Function pruneOldBuilds
     StrCmp $1 "." next
     StrCmp $1 ".." next
     StrCmp $1 "${VERSION}-${BUILD_ID}" next
-    # A build that is still running stays locked and simply survives until
-    # the next launch.
+    # A build that is still running is left for another time: deleting it would
+    # take away every file that is not locked at the moment. Windows does not
+    # let anyone open a running exe for writing.
+    ${If} ${FileExists} "${CACHE_ROOT}\$1\${APP_EXECUTABLE_FILENAME}"
+      ClearErrors
+      FileOpen $2 "${CACHE_ROOT}\$1\${APP_EXECUTABLE_FILENAME}" a
+      IfErrors next
+      FileClose $2
+    ${EndIf}
     RMDir /r "${CACHE_ROOT}\$1"
   next:
     FindNext $0 $1
@@ -59,6 +75,14 @@ FunctionEnd
 
 Function .onInit
   !insertmacro check64BitAndSetRegView
+
+  # Electron needs Windows 10. On anything older the app dies with a message
+  # about a missing DLL entry point. This value first appeared in Windows 10.
+  ReadRegDWORD $0 HKLM "SOFTWARE\Microsoft\Windows NT\CurrentVersion" "CurrentMajorVersionNumber"
+  ${If} $0 == ""
+    MessageBox MB_OK|MB_ICONEXCLAMATION "OrbSniper needs 64-bit Windows 10 or 11.$\r$\n$\r$\nOrbSniper работает только на 64-битной Windows 10 или 11."
+    Quit
+  ${EndIf}
 
   # Fast path: this exact build is already unpacked.
   ${If} ${FileExists} "${CACHE_DIR}\.complete"
@@ -83,6 +107,16 @@ Function .onInit
 FunctionEnd
 
 Function unpack
+  # A full disk would leave half an app behind, and NSIS does not notice.
+  ${GetRoot} "$LOCALAPPDATA" $0
+  ClearErrors
+  ${DriveSpace} "$0\" "/D=F /S=M" $1
+  ${IfNot} ${Errors}
+  ${AndIf} $1 < ${NEEDED_MB}
+    MessageBox MB_OK|MB_ICONEXCLAMATION "Not enough space on drive $0 - OrbSniper needs ${NEEDED_MB} MB, $1 MB are free.$\r$\n$\r$\nНа диске $0 мало места: нужно ${NEEDED_MB} МБ, свободно $1 МБ."
+    Quit
+  ${EndIf}
+
   InitPluginsDir
   # Only the first launch gets here, so say why it takes a moment.
   # The banner is small: one short line in both languages is all that fits.
@@ -103,10 +137,16 @@ Function unpack
   Nsis7z::Extract "$PLUGINSDIR\app-64.7z"
   Delete "$PLUGINSDIR\app-64.7z"
 
+  # The unpacker reports nothing, so weigh the result: an antivirus may have
+  # taken a file away, or the disk may have filled up after all.
+  ${GetSize} "${CACHE_DIR}" "/S=0M" $0 $1 $2
+  IntOp $0 $0 + 2
   ${IfNot} ${FileExists} "${CACHE_DIR}\${APP_EXECUTABLE_FILENAME}"
+  ${OrIf} $0 < ${UNPACKED_MB}
     Banner::destroy
-    MessageBox MB_OK|MB_ICONEXCLAMATION "$(decompressionFailed)"
+    SetOutPath "$PLUGINSDIR"   # a working folder cannot be deleted
     RMDir /r "${CACHE_DIR}"
+    MessageBox MB_OK|MB_ICONEXCLAMATION "OrbSniper could not be unpacked completely. Check the free disk space and whether an antivirus is blocking it, then start it again.$\r$\n$\r$\nНе удалось полностью распаковать OrbSniper. Проверь место на диске и антивирус, затем запусти снова.$\r$\n$\r$\n${CACHE_DIR}"
     Quit
   ${EndIf}
 

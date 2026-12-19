@@ -39,7 +39,10 @@ Then:
 | `renderer/style.css` | All styling |
 | `renderer/app.js` | Window logic |
 | `renderer/i18n.js` | Every piece of UI text, ten languages |
-| `test/run.js` | The checks behind `npm test` and CI |
+| `test/run.js` | The checks behind `npm test` and CI; also runs the three suites below |
+| `test/engine.js` | Behaviour of the quest engine on a fake Discord |
+| `test/launcher.js` | Behaviour of the main process with Electron stubbed out |
+| `test/ui.js` | Behaviour of the window without a browser |
 | `scripts/dist.js` | Release build: electron-builder with our portable launcher |
 | `scripts/after-pack.js` | Drops unused parts of Electron to keep the exe small |
 | `build/portable.nsi` | The portable launcher: unpacks once, then starts instantly |

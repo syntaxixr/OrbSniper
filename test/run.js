@@ -6,7 +6,7 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
-const { execFileSync } = require("child_process");
+const { execFile, execFileSync } = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
 // Line endings are normalised because a checkout can be CRLF, and in JavaScript
@@ -251,11 +251,18 @@ async function runEngine(opts) {
   return { events, sandbox, server: chunk && chunk.__server };
 }
 
+// The behaviour suites are separate programs and work on their own too.
+const SUITES = ["engine", "launcher", "ui"];
+const runSuite = (name) => new Promise((resolve) => {
+  execFile(process.execPath, [path.join(__dirname, name + ".js")], { timeout: 120000, maxBuffer: 16 * 1024 * 1024 },
+    (err, stdout, stderr) => resolve({ name, err, out: stdout + stderr }));
+});
+
 (async function main() {
   console.log("\nOrbSniper test suite\n");
 
   console.log("syntax");
-  for (const f of ["main.js", "preload.js", "quest.js", "renderer/app.js", "renderer/i18n.js", "scripts/dist.js", "test/run.js"]) {
+  for (const f of ["main.js", "preload.js", "quest.js", "renderer/app.js", "renderer/i18n.js", "scripts/dist.js", "test/run.js", "test/engine.js", "test/launcher.js", "test/ui.js"]) {
     await check(f + " parses", () => {
       execFileSync(process.execPath, ["--check", path.join(ROOT, f)], { stdio: "pipe" });
     });
@@ -685,6 +692,20 @@ async function runEngine(opts) {
     const { I18N, LANGS } = loadI18N();
     const missing = LANGS.filter((l) => !I18N[l.code] || !I18N[l.code].l_errpage);
     assert(missing.length === 0, "l_errpage missing in: " + missing.map((l) => l.code).join(", "));
+  });
+
+  for (const s of await Promise.all(SUITES.map(runSuite))) {
+    console.log("\n===== test/" + s.name + ".js =====\n" + s.out.trim());
+    await check("test/" + s.name + ".js passes", () => assert(!s.err, "see its output above"));
+  }
+
+  await check("the version is the same everywhere", () => {
+    const v = JSON.parse(read("package.json")).version;
+    assert(read("main.js").includes(`const VERSION = "${v}"`), "main.js");
+    assert(read("main.js").includes(`OrbSniper v${v} `), "main.js header");
+    assert(read("quest.js").includes(`OrbSniper v${v} `), "quest.js header");
+    assert(JSON.parse(read("package-lock.json")).version === v, "package-lock.json");
+    assert(read("CHANGELOG.md").includes(`## ${v}`), "CHANGELOG.md");
   });
 
   console.log(`\n${passed} passed, ${failed} failed\n`);

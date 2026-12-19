@@ -63,7 +63,7 @@ Hit **Start** and the app runs on its own:
 
 - **Checks everything before launching** — is Discord installed, are its settings writable, is the port free, does the network respond. If something's wrong it tells you plainly instead of dying halfway through.
 - **Watches for quests** the whole time the window is open — new ones are picked up every 20 seconds.
-- **Accepts quests** for you, PC platform selected automatically.
+- **Accepts quests** for you and starts with the ones that pay the most Orbs.
 - **Completes them:**
   - `WATCH_VIDEO` / `WATCH_VIDEO_ON_MOBILE` — spoofs watch progress
   - `PLAY_ON_DESKTOP` — reports the game as running (nothing gets installed)
@@ -84,7 +84,7 @@ OrbSniper never asks for your token and never reads it. Instead it relaunches **
 
 ## Requirements
 
-- Windows
+- Windows 10 or 11, 64-bit
 - Discord desktop app, installed and logged in
 - A VPN if you're in Russia
 - To run from source: [Node.js 18+](https://nodejs.org/)
@@ -122,7 +122,7 @@ or just run `build.bat`. You get:
 - `dist\OrbSniper.exe` — single portable file, fine for a USB stick. On first launch it unpacks itself once into `%LOCALAPPDATA%\OrbSniper\runtime` (~6 s); after that it starts in about a third of a second. A new build gets its own folder and the old one is cleaned up.
 - `dist\win-unpacked\` — the unpacked build. Copy the folder anywhere and make a shortcut to `OrbSniper.exe`.
 
-`npm run dist` goes through `scripts/dist.js`, which swaps electron-builder's stock portable launcher for `build/portable.nsi`. The stock one unpacked the whole app into a temp folder on every single launch, which is where the old 8-second start came from. `scripts/after-pack.js` then drops parts of Electron the app never uses (WebGPU and Vulkan libraries, built-in sounds), which keeps the exe under 80 MB.
+`npm run dist` goes through `scripts/dist.js`, which swaps electron-builder's stock portable launcher for `build/portable.nsi`. The stock one unpacked the whole app into a temp folder on every single launch, which is where the old 8-second start came from. `scripts/after-pack.js` then drops parts of Electron the app never uses (WebGPU and Vulkan libraries, built-in sounds), which keeps the exe under 90 MB.
 
 ## Controls
 
@@ -153,6 +153,9 @@ Your token is never read, stored or sent anywhere. Every request comes from insi
 **Do I have to accept quests manually?**
 No. If Discord throws a captcha at acceptance or when claiming, the app says so — handle that one by hand, the rest keep farming.
 
+**It says "Discord opened but did not finish loading".**
+The app waits up to a minute and a half for Discord to load everything it needs. The usual cause is the login screen or a slow connection: sign in, wait until your chat list appears, then press **Fix and restart**.
+
 **Do Vencord / BetterDiscord conflict?**
 No, they work fine alongside it.
 
@@ -160,7 +163,7 @@ No, they work fine alongside it.
 Discord is unreachable. Turn on a VPN and try again.
 
 **It worked for my friend but not for me.**
-This was the main thing this release set out to fix. Six separate causes turned out to be invisible on the developer's machine and common on everyone else's: a leftover `app-*` folder made the app launch an outdated Discord build, only the stable branch was looked for, port `9222` being taken by another Electron app was treated as fatal, the engine relied on minified names that differ between Discord builds, `AppData` was read from a hardcoded path that a redirected profile breaks, and the "run as administrator" hint never appeared on a non-English Windows. All six are handled now — the app auto-selects a free port, finds PTB and Canary, picks the newest build and locates Discord's internals by shape rather than by name.
+Version 1.5 was mostly about this. Six separate causes turned out to be invisible on the developer's machine and common on everyone else's: a leftover `app-*` folder made the app launch an outdated Discord build, only the stable branch was looked for, port `9222` being taken by another Electron app was treated as fatal, the engine relied on minified names that differ between Discord builds, `AppData` was read from a hardcoded path that a redirected profile breaks, and the "run as administrator" hint never appeared on a non-English Windows. All six are handled now — the app auto-selects a free port, finds PTB and Canary, picks the newest build and locates Discord's internals by shape rather than by name.
 
 If it still fails, press **Fix and restart** and send the console log (the **Copy** button grabs all of it).
 

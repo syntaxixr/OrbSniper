@@ -17,7 +17,7 @@ While Discord runs with a debugging port open, **any program running under your 
 Two practical consequences:
 
 - **The port stays open until Discord is restarted.** Closing OrbSniper does not close it. If you want it shut immediately, close Discord and open it again normally.
-- **The `DANGEROUS_ENABLE_DEVTOOLS_ONLY_ENABLE_IF_YOU_KNOW_WHAT_YOURE_DOING` flag stays in Discord's settings** after OrbSniper is gone. The original file is backed up next to it as `settings.json.orbsniper.bak`, and a settings file that cannot be parsed is left untouched instead of being overwritten. To undo the flag, set it to `false` or delete the line.
+- **The `DANGEROUS_ENABLE_DEVTOOLS_ONLY_ENABLE_IF_YOU_KNOW_WHAT_YOURE_DOING` flag stays in Discord's settings** after OrbSniper is gone. It is written only for the Discord branch being started (stable, PTB or Canary). The original file is backed up next to it as `settings.json.orbsniper.bak`, and a settings file that cannot be parsed is left untouched instead of being overwritten. To undo the flag, set it to `false` or delete the line.
 
 The portable `OrbSniper.exe` unpacks itself once into `%LOCALAPPDATA%\OrbSniper\runtime\<version>-<hash>` and starts from there afterwards. The folder name carries the hash of the build, so a new exe never runs old files, and folders of older builds are deleted. Removing the whole `runtime` folder is safe: the next launch simply unpacks again.
 
@@ -43,9 +43,9 @@ If the hash doesn't match the one on the release page, don't run the file — an
 
 ## Dependencies
 
-`npm audit` reports zero known vulnerabilities. The build toolchain was updated specifically to clear 14 advisories (13 high, 1 critical) that came in through the old `electron-builder` chain. Those were build-time only and never shipped inside the `.exe`, but there is no reason to carry them.
+What ships inside the `.exe` is Electron 44 and one library, `ws`. `npm audit --omit=dev` reports no known vulnerabilities in it as of 1.7.0.
 
-The shipped Electron runtime was moved from 33 (out of support since 2025) to 44.
+The build tools (`electron-builder` and what it pulls in) still carry a few moderate advisories that have no fix upstream yet. They run only on the machine that builds the release and are not part of the `.exe`. CI fails on anything rated high or critical.
 
 ## Supported versions
 
@@ -53,5 +53,5 @@ Only the latest release gets fixes.
 
 | Version | Supported |
 |---|---|
-| 1.6.x | yes |
+| 1.7.x | yes |
 | older | no |

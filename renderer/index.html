@@ -25,19 +25,19 @@
 
   <div class="tb-right">
     <div class="lang" id="lang-wrap">
-      <button class="lang-btn" id="lang-btn" aria-haspopup="listbox" aria-expanded="false">
+      <button class="lang-btn" id="lang-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
         <span id="lang-cur">RU</span>
         <svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </button>
       <div class="lang-menu" id="lang-menu" role="listbox" hidden></div>
     </div>
-    <button class="tb-btn" id="btn-help" aria-label="?">
+    <button class="tb-btn" id="btn-help" aria-label="?" data-i18n-label="help_title">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.2 9.3a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.4-2.8 4"/><path d="M12 17.4h.01"/></svg>
     </button>
-    <button class="tb-btn" id="btn-min" aria-label="—">
+    <button class="tb-btn" id="btn-min" aria-label="—" data-i18n-label="minimize">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
     </button>
-    <button class="tb-btn tb-close" id="btn-close" aria-label="X">
+    <button class="tb-btn tb-close" id="btn-close" aria-label="X" data-i18n-label="close">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
   </div>
@@ -61,17 +61,18 @@
       </div>
     </div>
 
-    <progress class="bar" id="bar" max="100" value="0" hidden></progress>
+    <progress class="bar" id="bar" aria-labelledby="f-target" max="100" value="0" hidden></progress>
 
     <div class="facts" id="facts" hidden>
-      <span class="fact fq">
+      <span class="fact fq" id="fact-quest">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
         <b id="f-target">—</b>
       </span>
-      <span class="fact">
+      <span class="fact" id="fact-time" hidden>
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>
         <span id="f-time">0:00</span>
       </span>
+      <span class="fact" id="fact-eta" hidden><span id="f-eta"></span></span>
       <span class="fact">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8M2.5 7.5h19V12h-19zM12 21V7.5M12 7.5H8a2.5 2.5 0 1 1 0-5c3 0 4 5 4 5zM12 7.5h4a2.5 2.5 0 1 0 0-5c-3 0-4 5-4 5z"/></svg>
         <span data-i18n="f_claimed">забрано</span> <b id="f-claimed">0</b>
@@ -106,12 +107,12 @@
 
   <section class="console">
     <div class="cn-head">
-      <span class="cn-title" data-i18n="console">Консоль</span>
+      <span class="cn-title" id="cn-title" data-i18n="console">Консоль</span>
       <div class="cn-tools">
         <div class="filters">
-          <button class="f on" data-filter="all" data-i18n="f_all">Всё</button>
-          <button class="f" data-filter="ok" data-i18n="f_ok">Успех</button>
-          <button class="f" data-filter="err" data-i18n="f_err">Ошибки</button>
+          <button class="f on" data-filter="all" aria-pressed="true" data-i18n="f_all">Всё</button>
+          <button class="f" data-filter="ok" aria-pressed="false" data-i18n="f_ok">Успех</button>
+          <button class="f" data-filter="err" aria-pressed="false" data-i18n="f_err">Ошибки</button>
         </div>
         <button class="ghost" id="btn-copylog">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
@@ -129,7 +130,7 @@
         <svg class="empty-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6-6-6M12 19h8"/></svg>
         <span data-i18n="empty">Здесь появится всё, что делает программа — шаг за шагом.</span>
       </div>
-      <div class="log" id="log" role="log" aria-live="polite"></div>
+      <div class="log" id="log" role="log" aria-live="polite" tabindex="0" aria-labelledby="cn-title"></div>
       <button class="jump" id="jump" hidden>
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
         <span data-i18n="jump">Новые записи</span>
@@ -149,12 +150,25 @@
   </button>
 </footer>
 
+<!-- star screen: the whole window below the title bar -->
+<div class="star" id="star" role="dialog" aria-labelledby="star-title" aria-describedby="star-text" tabindex="-1" hidden>
+  <div class="star-in">
+    <svg class="star-mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="url(#lgOrb)" d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg>
+    <h2 id="star-title" data-i18n="star_title">OrbSniper бесплатный</h2>
+    <p id="star-text" data-i18n="star_text">Если он тебе пригодился, поставь звезду на GitHub. Так проект проще найти другим.</p>
+    <div class="star-actions">
+      <button class="btn primary" id="star-open"><svg class="brand" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span data-i18n="star_open">Открыть GitHub</span></button>
+      <button class="btn" id="star-close"><span data-i18n="close">Закрыть</span></button>
+    </div>
+  </div>
+</div>
+
 <div class="scrim" id="scrim" hidden></div>
 
-<div class="modal" id="modal-help" hidden role="dialog" aria-modal="true" aria-labelledby="help-title">
+<div class="modal" id="modal-help" tabindex="-1" hidden role="dialog" aria-modal="true" aria-labelledby="help-title">
   <div class="md-head">
     <h2 id="help-title" data-i18n="help_title">Как это работает</h2>
-    <button class="md-x" data-close aria-label="X">
+    <button class="md-x" data-close aria-label="X" data-i18n-label="close">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
   </div>
@@ -181,10 +195,10 @@
   </div>
 </div>
 
-<div class="modal" id="modal-donate" hidden role="dialog" aria-modal="true" aria-labelledby="donate-title">
+<div class="modal" id="modal-donate" tabindex="-1" hidden role="dialog" aria-modal="true" aria-labelledby="donate-title">
   <div class="md-head">
     <h2 id="donate-title" data-i18n="donate_title">Поддержать автора</h2>
-    <button class="md-x" data-close aria-label="X">
+    <button class="md-x" data-close aria-label="X" data-i18n-label="close">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
   </div>
@@ -222,13 +236,13 @@
 
 <!-- finish screen -->
 <div class="finish" id="finish" hidden>
-  <div class="finish-card">
+  <div class="finish-card" id="finish-card" role="dialog" aria-modal="true" aria-labelledby="fin-title" tabindex="-1">
     <svg class="fin-mark" viewBox="0 0 24 24" aria-hidden="true">
       <circle cx="12" cy="12" r="10" class="fm-ring"/>
       <path d="M7.5 12.4l3 3 6-6.5" class="fm-tick"/>
     </svg>
 
-    <h1 class="finish-title shine" data-i18n="fin_title">Всё готово</h1>
+    <h1 class="finish-title shine" id="fin-title" data-i18n="fin_title">Всё готово</h1>
     <p class="finish-lead" id="finish-lead" data-i18n="fin_lead">Все квесты обработаны.</p>
 
     <div class="fin-stats">
@@ -260,7 +274,7 @@
   </div>
 </div>
 
-<div class="toast" id="toast" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
 
 <script src="i18n.js"></script>
 <script src="app.js"></script>
